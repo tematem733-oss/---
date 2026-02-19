@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robo-Reflex v4.0</title>
+    <style>
+        :root {
+            --bg-blue: #f0f8ff;
+            --robot-body: #d1d9e6;
+            --tech-blue: #00a8ff;
+            --success: #00ff88;
+            --warning: #fbc531;
+            --error: #ff4757;
+        }
+
+        body {
+            background-color: var(--bg-blue);
+            background-image: 
+                linear-gradient(rgba(0, 168, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 168, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .reflection-board {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 71, 147, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 900px;
+            border: 2px solid white;
+        }
+
+        h2 {
+            color: #2f3640;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .robot-grid {
+            display: flex;
+            justify-content: space-around;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .robot-card {
+            background: white;
+            padding: 35px 20px;
+            border-radius: 30px;
+            border: 1px solid #e1e9f1;
+            transition: all 0.4s ease;
+            flex: 1;
+            cursor: pointer;
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .robot-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 15px 35px rgba(0, 168, 255, 0.15);
+        }
+
+        /* Робот стилі (CSS) */
+        .robot-head {
+            width: 80px;
+            height: 70px;
+            background: #b2bec3;
+            border-radius: 15px;
+            position: relative;
+            margin-bottom: 25px;
+            border-bottom: 5px solid #636e72;
+        }
+
+        .robot-head::before, .robot-head::after {
+            content: "";
+            position: absolute;
+            top: -10px;
+            width: 4px;
+            height: 10px;
+            background: #636e72;
+        }
+        .robot-head::before { left: 20px; }
+        .robot-head::after { right: 20px; }
+
+        .screen {
+            width: 60px;
+            height: 40px;
+            background: #2d3436;
+            margin: 10px auto;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eye {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            transition: 0.3s;
+        }
+
+        /* Көңіл-күйлер */
+        .happy .eye { background: var(--success); box-shadow: 0 0 10px var(--success); }
+        .happy:hover .eye { transform: scaleY(0.3); } /* Жымиған көздер */
+
+        .thinking .eye { background: var(--warning); box-shadow: 0 0 10px var(--warning); border-radius: 2px; }
+
+        .sad .eye { background: var(--error); box-shadow: 0 0 10px var(--error); height: 4px; }
+
+        .label {
+            font-weight: 700;
+            color: #636e72;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .count {
+            font-size: 45px;
+            font-weight: 900;
+            font-family: 'Courier New', monospace;
+        }
+
+        .happy .count { color: #20bf6b; }
+        .thinking .count { color: #f7b731; }
+        .sad .count { color: #eb3b5a; }
+
+        .reset-btn {
+            margin-top: 50px;
+            background: transparent;
+            color: #b2bec3;
+            border: 1px solid #d1d8e0;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #eb3b5a;
+            color: white;
+            border-color: #eb3b5a;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+        .animate { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body>
+
+<div class="reflection-board">
+    <h2>🤖 Робо-рефлексия жүйесі</h2>
+
+    <div class="robot-grid">
+        <div class="robot-card happy" onclick="addVote('great')">
+            <div class="robot-head">
+                <div class="screen"><div class="eye"></div><div class="eye"></div></div>
+            </div>
+            <div class="label">Түсіндім</div>
+            <div class="count" id="great-count">0</div>
+        </div>
+
+        <div class="robot-card thinking" onclick="addVote('ok')">
+            <div class="robot-head">
+                <div class="screen"><div class="eye"></div><div class="eye"></div></div>
+            </div>
+            <div class="label">Сұрағым бар</div>
+            <div class="count" id="ok-count">0</div>
+        </div>
+
+        <div class="robot-card sad" onclick="addVote('hard')">
+            <div class="robot-head">
+                <div class="screen"><div class="eye"></div><div class="eye"></div></div>
+            </div>
+            <div class="label">Түсінбедім</div>
+            <div class="count" id="hard-count">0</div>
+        </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetVotes()">Деректерді қайта жүктеу</button>
+</div>
+
+<script>
+    let votes = { great: 0, ok: 0, hard: 0 };
+
+    function addVote(type) {
+        votes[type]++;
+        const el = document.getElementById(type + '-count');
+        el.innerText = votes[type];
+        
+        el.classList.remove('animate');
+        void el.offsetWidth; 
+        el.classList.add('animate');
+    }
+
+    function resetVotes() {
+        if(confirm("Статистиканы нөлдеуді растайсыз ба?")) {
+            votes = { great: 0, ok: 0, hard: 0 };
+            document.getElementById('great-count').innerText = '0';
+            document.getElementById('ok-count').innerText = '0';
+            document.getElementById('hard-count').innerText = '0';
+        }
+    }
+</script>
+
+</body>
+</html>
